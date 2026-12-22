@@ -1,0 +1,11 @@
+<div class="grid grid-cols-4 gap-4">
+  <% Object.entries(counts).forEach(([s, n]) => { %><a href="/incidents?status=<%= encodeURIComponent(s) %>" class="card hover:border-indigo-400"><div class="text-xs uppercase text-slate-500"><%= s %></div><div class="text-2xl font-bold"><%= n %></div></a><% }) %>
+</div>
+<div class="card">
+  <form class="flex gap-2 mb-3"><select class="input !w-48" name="status"><option value="">All statuses</option><% Object.keys(counts).forEach(s => { %><option <%= q.status===s?'selected':'' %>><%= s %></option><% }) %></select>
+    <select class="input !w-48" name="severity"><option value="">All severities</option><% ['low','medium','high','critical'].forEach(s => { %><option <%= q.severity===s?'selected':'' %>><%= s %></option><% }) %></select><button class="btn">Filter</button></form>
+  <table class="tbl"><tr><th>#</th><th>Opened</th><th>Title</th><th>Department</th><th>Severity</th><th>Score</th><th>Status</th><th>Assignee</th></tr>
+    <% list.forEach(i => { %><tr><td><a class="text-indigo-600" href="/incidents/<%= i.id %>"><%= i.id %></a></td><td class="text-xs"><%= fmt(i.createdAt) %></td><td class="text-sm"><a href="/incidents/<%= i.id %>"><%= i.title %></a></td>
+      <td><%= i.Department ? i.Department.name : '' %></td><td><%- include('../../partials/status', { s: i.severity }) %></td><td><%= i.threatScore %></td><td><%- include('../../partials/status', { s: i.status }) %></td><td><%= i.assignee || '—' %></td></tr><% }) %>
+  </table>
+</div>

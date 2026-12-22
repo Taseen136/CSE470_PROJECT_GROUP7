@@ -1,0 +1,18 @@
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+  <% depts.forEach(d => { const pct = Math.min(100, Math.round(d.tokensUsed / d.monthlyTokenBudget * 100)); const col = pct >= 100 ? 'bg-rose-500' : pct >= 80 ? 'bg-amber-500' : 'bg-emerald-500'; %>
+  <div class="card">
+    <div class="flex justify-between items-center"><h3 class="font-semibold"><%= d.name %></h3><% if (d.suspended) { %><span class="badge b-red">suspended · <%= d.suspendReason %></span><% } else { %><span class="badge b-green">active</span><% } %></div>
+    <div class="mt-2 h-3 rounded-full bg-slate-200 overflow-hidden"><div class="h-3 <%= col %>" style="width: <%= pct %>%"></div></div>
+    <p class="text-sm mt-1"><b><%= d.tokensUsed.toLocaleString() %></b> / <%= d.monthlyTokenBudget.toLocaleString() %> tokens (<%= pct %>%) · period <%= d.budgetPeriod %></p>
+    <form method="post" action="/quotas/<%= d.id %>" class="flex gap-2 mt-2"><input class="input" type="number" min="1" name="monthlyTokenBudget" value="<%= d.monthlyTokenBudget %>"><button class="btn-sm">Set budget</button></form>
+  </div><% }) %>
+</div>
+<div class="card">
+  <div class="flex justify-between items-center mb-2"><h2 class="font-semibold">Cost-center ledger · <%= period %></h2><form><input class="input" type="month" name="period" value="<%= period %>" onchange="this.form.submit()"></form></div>
+  <table class="tbl"><tr><th>Department</th><th>Model</th><th>Requests</th><th>Tokens</th><th>Cost</th></tr>
+    <% byModel.forEach(b => { %><tr><td><%= b.dept %></td><td><%= b.model %></td><td><%= b.n %></td><td><%= b.tokens.toLocaleString() %></td><td>$<%= money(b.cost, 4) %></td></tr><% }) %></table>
+  <details class="mt-3"><summary class="text-sm text-indigo-600 cursor-pointer">Raw ledger entries (<%= ledger.length %>)</summary>
+    <table class="tbl mt-2"><tr><th>When</th><th>Department</th><th>Model</th><th>Tokens</th><th>Cost</th></tr>
+      <% ledger.forEach(l => { %><tr><td class="text-xs"><%= fmt(l.createdAt) %></td><td><%= l.Department.name %></td><td><%= l.model %></td><td><%= l.tokens %></td><td>$<%= money(l.cost, 6) %></td></tr><% }) %></table></details>
+  <p class="text-xs text-slate-500 mt-2">At 80% of budget a <code>budget.warning</code> alert fires. At 100% the department is suspended automatically until the budget is raised or the next month starts.</p>
+</div>

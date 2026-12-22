@@ -1,0 +1,9 @@
+<div class="card">
+  <div class="flex justify-between mb-3"><p class="text-sm text-slate-600">Prompts are normalized (lower-case, punctuation and extra spaces removed), then hashed with the model and tenant. A repeated question is answered from here with zero upstream tokens.</p>
+    <form method="post" action="/cache/purge" onsubmit="return confirm('Purge all cache entries?')"><button class="btn-danger">Purge all</button></form></div>
+  <table class="tbl"><tr><th>Hash</th><th>Normalized prompt</th><th>Model</th><th>Hits</th><th>Tokens saved</th><th>$ saved</th><th>Expires</th><th></th></tr>
+    <% list.forEach(c => { %><tr><td class="font-mono text-xs"><%= c.hash.slice(0, 12) %>…</td><td class="text-xs max-w-md"><%= c.normalizedPrompt.slice(0, 160) %></td><td class="text-xs"><%= c.model || 'any' %></td>
+      <td><%= c.hits %></td><td><%= c.tokensSaved %></td><td>$<%= money(c.costSaved, 5) %></td><td class="text-xs"><%= fmt(c.expiresAt) %></td>
+      <td><form method="post" action="/cache/<%= c.id %>/purge"><button class="btn-sm">Purge</button></form></td></tr><% }) %>
+  </table>
+</div>

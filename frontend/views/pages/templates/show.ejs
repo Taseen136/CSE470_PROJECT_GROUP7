@@ -1,0 +1,28 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2 space-y-3">
+    <div class="flex items-center gap-2"><h2 class="font-semibold"><%= t.name %></h2><span class="badge">v<%= t.version %></span>
+      <% if (!t.isLatest) { %><span class="badge b-amber">old version</span><% } %><% if (t.locked) { %><span class="badge b-purple">🔒 locked</span><% } %></div>
+    <p class="text-xs text-slate-500"><%= t.Department.name %> · by <%= t.author %> · <%= fmt(t.createdAt) %></p>
+    <% if (t.isLatest && !t.locked) { %>
+    <form method="post" action="/templates/<%= t.id %>?_method=PUT" class="space-y-2">
+      <input class="input" name="name" value="<%= t.name %>"><textarea class="input font-mono" rows="8" name="body"><%= t.body %></textarea>
+      <label class="text-sm"><input type="checkbox" name="shared" <%= t.shared?'checked':'' %>> Shared</label>
+      <button class="btn">Save as new version</button></form>
+    <% } else { %><pre><%= t.body %></pre><% } %>
+    <div class="flex gap-2">
+      <% if (t.isLatest) { %><form method="post" action="/templates/<%= t.id %>/lock"><button class="btn-sm"><%= t.locked ? 'Unlock' : 'Lock as approved' %></button></form><% } %>
+      <form method="post" action="/templates/<%= t.id %>?_method=DELETE" onsubmit="return confirm('Delete all versions?')"><button class="btn-danger">Delete</button></form>
+    </div>
+    <form class="border-t pt-3 space-y-2"><input type="hidden" name="render" value="1">
+      <h3 class="font-medium">Fill variables</h3>
+      <% (t.variables||[]).forEach(v => { %><div class="flex gap-2 items-center"><span class="text-sm w-32 font-mono">{{<%= v %>}}</span><input class="input" name="<%= v %>" value="<%= values[v] || '' %>"></div><% }) %>
+      <button class="btn-sm">Render</button>
+      <% if (rendered) { %><pre><%= rendered %></pre><% } %>
+    </form>
+  </div>
+  <div class="card"><h3 class="font-semibold mb-2">Version history</h3>
+    <% history.forEach(h => { %><div class="flex items-center justify-between border-b py-1 text-sm">
+      <a class="<%= h.id===t.id?'font-bold':'' %> text-indigo-600" href="/templates/<%= h.id %>">v<%= h.version %></a><span class="text-xs text-slate-500"><%= fmt(h.createdAt) %> · <%= h.author %></span>
+      <% if (!h.isLatest) { %><form method="post" action="/templates/<%= h.id %>/restore"><button class="btn-sm">Restore</button></form><% } else { %><span class="badge b-green">latest</span><% } %></div><% }) %>
+  </div>
+</div>

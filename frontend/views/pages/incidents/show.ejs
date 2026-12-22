@@ -1,0 +1,19 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2 space-y-3">
+    <div class="flex gap-2 items-center"><h2 class="font-semibold"><%= inc.title %></h2></div>
+    <div class="flex gap-2"><%- include('../../partials/status', { s: inc.severity }) %><%- include('../../partials/status', { s: inc.status }) %><span class="badge">score <%= inc.threatScore %></span><span class="badge"><%= inc.category %></span></div>
+    <p class="text-sm text-slate-500"><%= inc.Department ? inc.Department.name : '' %> · opened <%= fmt(inc.createdAt) %> <%= inc.resolvedAt ? '· closed ' + fmt(inc.resolvedAt) : '' %></p>
+    <% if (inc.PromptRequest) { %><h3 class="font-medium">Blocked request <a class="text-indigo-600 font-mono text-sm" href="/gateway/<%= inc.PromptRequest.ref %>"><%= inc.PromptRequest.ref %></a></h3>
+      <pre><%= inc.PromptRequest.sanitizedPrompt %></pre><pre><%= json(inc.PromptRequest.triggeredRules) %></pre><% } %>
+    <h3 class="font-medium">Timeline & auditor notes</h3>
+    <% inc.IncidentNotes.forEach(n => { %><div class="border-l-2 border-indigo-300 pl-3 py-1"><div class="text-xs text-slate-500"><%= fmt(n.createdAt) %> · <b><%= n.author %></b> <%= n.toStatus ? '· ' + (n.fromStatus || '∅') + ' → ' + n.toStatus : '' %></div><div class="text-sm"><%= n.note %></div></div><% }) %>
+    <form method="post" action="/incidents/<%= inc.id %>/notes" class="flex gap-2"><input class="input" name="note" placeholder="Add review note"><button class="btn-sm">Add note</button></form>
+  </div>
+  <div class="space-y-4">
+    <form class="card space-y-2" method="post" action="/incidents/<%= inc.id %>/transition"><h3 class="font-semibold">Triage</h3>
+      <select class="input" name="status"><% next.forEach(s => { %><option><%= s %></option><% }) %></select>
+      <textarea class="input" name="note" rows="3" placeholder="Reason / findings"></textarea><button class="btn">Update status</button></form>
+    <form class="card space-y-2" method="post" action="/incidents/<%= inc.id %>/notes"><h3 class="font-semibold">Assignee</h3>
+      <input class="input" name="assignee" value="<%= inc.assignee || '' %>" placeholder="Auditor name"><button class="btn-sm">Assign</button></form>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' · ' : '' %>PromptShield</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/chart.umd.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="flex min-h-screen">
+  <aside class="w-60 shrink-0 bg-slate-900 p-3 nav">
+    <a href="/" class="!text-white text-lg font-bold mb-2">🛡️ PromptShield</a>
+    <% const L = (href, label) => `<a href="${href}" class="${path === href || (href !== '/' && path.startsWith(href)) ? 'active' : ''}">${label}</a>`; %>
+    <h4>Overview</h4>
+    <%- L('/dashboard', 'Executive dashboard') %>
+    <h4>Tenancy & Governance</h4>
+    <%- L('/orgs', 'Organizations') %><%- L('/providers', 'Provider vault & router') %><%- L('/templates', 'Prompt templates') %><%- L('/audit', 'Audit trail') %><%- L('/reports', 'Compliance reports') %>
+    <h4>Gateway</h4>
+    <%- L('/keys', 'Ephemeral keys & limits') %><%- L('/gateway', 'Proxy, failover & PII') %><%- L('/cache', 'Response cache') %>
+    <h4>SecOps</h4>
+    <%- L('/firewall', 'Jailbreak firewall') %><%- L('/policies', 'Policy rule builder') %><%- L('/approvals', 'HITL approvals') %><%- L('/incidents', 'Incidents') %><%- L('/sandbox', 'Red-team sandbox') %>
+    <h4>FinOps</h4>
+    <%- L('/plans', 'Subscription plans') %><%- L('/quotas', 'Token quotas & ledger') %><%- L('/wallet', 'Wallet & invoices') %><%- L('/alerts', 'Alerts & webhooks') %>
+  </aside>
+  <main class="flex-1 min-w-0">
+    <header class="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
+      <h1 class="text-lg font-semibold"><%= typeof title !== 'undefined' ? title : '' %></h1>
+      <div class="flex items-center gap-3 text-sm">
+        <form method="get" action="<%= path %>" class="flex items-center gap-2">
+          <span class="text-slate-500">Tenant</span>
+          <select name="org" class="input !w-48" onchange="this.form.submit()">
+            <% orgs.forEach(o => { %><option value="<%= o.id %>" <%= currentOrg && currentOrg.id === o.id ? 'selected' : '' %>><%= o.name %></option><% }) %>
+            <% if (!orgs.length) { %><option>— none —</option><% } %>
+          </select>
+        </form>
+        <form method="post" action="/actor" class="flex items-center gap-2">
+          <span class="text-slate-500">Acting as</span><input name="actor" value="<%= actor %>" class="input !w-28">
+        </form>
+      </div>
+    </header>
+    <div class="p-6 space-y-4">
+      <% flash.success.forEach(m => { %><div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800"><%= m %></div><% }) %>
+      <% flash.error.forEach(m => { %><div class="rounded-lg bg-rose-50 border border-rose-200 px-4 py-2 text-sm text-rose-800"><%= m %></div><% }) %>
+      <%- body %>
+    </div>
+  </main>
+</div>
+</body>
+</html>

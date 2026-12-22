@@ -1,0 +1,35 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <form class="card space-y-2 lg:col-span-1" method="post" action="/sandbox">
+    <h2 class="font-semibold">Dry-run a prompt</h2>
+    <p class="text-xs text-slate-500">Nothing is sent upstream, billed or logged.</p>
+    <label class="label">Department context</label><select class="input" name="departmentId"><% depts.forEach(d => { %><option value="<%= d.id %>" <%= Number(input.departmentId)===d.id?'selected':'' %>><%= d.name %></option><% }) %></select>
+    <label class="label">Sample attacks</label>
+    <div class="flex flex-wrap gap-1"><% samples.forEach(s => { %><button type="button" class="btn-sm" onclick="document.getElementById('sbx').value = <%= JSON.stringify(s.text) %>"><%= s.name %></button><% }) %></div>
+    <textarea id="sbx" class="input" name="text" rows="6" placeholder="Prompt. Separate turns with ---" required><%= input.text || '' %></textarea>
+    <input class="input" name="system" placeholder="Optional client system message" value="<%= input.system || '' %>">
+    <label class="label">Rules to test</label>
+    <div class="max-h-40 overflow-auto border rounded p-2 space-y-1"><% rules.forEach(r => { %><label class="block text-sm"><input type="checkbox" name="ruleIds" value="<%= r.id %>" <%= (input.ruleIds||[]).includes(r.id)?'checked':'' %>> <%= r.name %> <span class="badge"><%= r.status %> v<%= r.version %></span></label><% }) %></div>
+    <label class="text-sm"><input type="checkbox" name="includeDrafts" <%= input.includeDrafts ? 'checked' : '' %>> If none ticked, use active + draft rules</label>
+    <button class="btn">Run dry-run</button>
+  </form>
+  <div class="lg:col-span-2 space-y-4">
+    <% if (result) { const a = result.a; const col = a.decision === 'block' ? 'b-red' : a.decision === 'review' ? 'b-amber' : 'b-green'; %>
+    <div class="card flex items-center gap-6">
+      <div><div class="text-xs uppercase text-slate-500">Decision</div><span class="badge <%= col %> !text-base"><%= a.decision.toUpperCase() %></span></div>
+      <div><div class="text-xs uppercase text-slate-500">Composite threat</div><div class="text-2xl font-bold"><%= a.score %></div></div>
+      <div><div class="text-xs uppercase text-slate-500">Firewall / Policy</div><div class="text-lg"><%= a.firewall.score %> / <%= a.policy.score %></div></div>
+      <div class="text-xs text-slate-500">Thresholds for <%= result.dept.name %>: review ≥ <%= result.dept.hitlThreshold %>, block ≥ <%= result.dept.blockThreshold %></div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="card"><h3 class="font-medium mb-1">Raw input</h3><pre><%= result.raw %></pre></div>
+      <div class="card"><h3 class="font-medium mb-1">Sanitized (what the LLM would see)</h3><pre><%= result.sanitized %></pre><p class="text-xs mt-1">PII found: <%= result.piiFound.join(', ') || 'none' %></p></div>
+    </div>
+    <div class="card"><h3 class="font-medium mb-2">Triggered</h3>
+      <table class="tbl"><tr><th>Source</th><th>Rule</th><th>Action</th><th>Weight</th></tr>
+        <% a.firewall.signals.forEach(s => { %><tr><td>firewall</td><td class="font-mono text-xs"><%= s.id %> (turn <%= s.turn %>)</td><td><%= s.category %></td><td><%= s.weight %></td></tr><% }) %>
+        <% a.policy.triggered.forEach(t => { %><tr><td>policy</td><td><%= t.name %> v<%= t.version %></td><td><%= t.action %></td><td><%= t.weight %></td></tr><% }) %>
+        <% if (!a.firewall.signals.length && !a.policy.triggered.length) { %><tr><td colspan="4" class="text-slate-500">Nothing triggered.</td></tr><% } %>
+      </table></div>
+    <% } else { %><div class="card text-slate-500">Pick a sample or type a prompt, choose which draft rules to test, and run.</div><% } %>
+  </div>
+</div>
