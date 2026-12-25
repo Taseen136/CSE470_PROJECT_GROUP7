@@ -1,0 +1,17 @@
+<div class="grid lg:grid-cols-2 gap-4">
+  <div class="card space-y-1 text-sm">
+    <h2 class="font-semibold mb-2">My account</h2>
+    <p>Name: <b><%= user.name %></b></p><p>E-mail: <b><%= user.email %></b></p>
+    <p>Role: <b><%= isPlatformAdmin ? 'platform admin' : user.role %></b></p>
+    <p>Organization: <b><%= isPlatformAdmin ? 'all' : currentOrg.name %></b></p>
+    <p class="text-slate-500">Last login: <%= fmt(user.lastLoginAt) %> UTC</p>
+  </div>
+  <form class="card space-y-3" method="post" action="/account/password">
+    <%- csrf %>
+    <h2 class="font-semibold">Change password</h2>
+    <div><label class="label" for="current">Current password</label><input class="input" id="current" name="current" type="password" autocomplete="current-password" required></div>
+    <div><label class="label" for="new">New password (10 characters or more)</label><input class="input" id="new" name="password" type="password" minlength="10" autocomplete="new-password" required></div>
+    <div><label class="label" for="repeat">New password again</label><input class="input" id="repeat" name="repeat" type="password" minlength="10" autocomplete="new-password" required></div>
+    <button class="btn">Change password</button>
+  </form>
+</div>

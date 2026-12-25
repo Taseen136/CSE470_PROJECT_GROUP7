@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · PromptShield</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<% if (!user) { %><main class="p-6"><%- body %></main><% } else { %>
+<div class="flex min-h-screen">
+  <aside class="w-60 shrink-0 bg-slate-900 p-3 nav">
+    <a href="/" class="!text-white text-lg font-bold mb-2">🛡️ PromptShield</a>
+    <% nav.forEach(g => { %><h4><%= g.title %></h4>
+      <% g.items.forEach(i => { %><a href="<%= i.href %>" class="<%= i.active ? 'active' : '' %>"><%= i.label %></a><% }) %><% }) %>
+  </aside>
+  <main class="flex-1 min-w-0">
+    <header class="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 py-3">
+      <h1 class="text-lg font-semibold"><%= title %></h1>
+      <div class="flex items-center gap-3 text-sm">
+        <% if (isPlatformAdmin && orgs.length) { %>
+        <form method="post" action="/switch-org" class="flex items-center gap-2"><%- csrf %>
+          <label class="text-slate-500" for="org-switch">Organization</label>
+          <select id="org-switch" name="orgId" class="input !w-48" data-autosubmit>
+            <% orgs.forEach(o => { %><option value="<%= o.id %>" <%= currentOrg && currentOrg.id === o.id ? 'selected' : '' %>><%= o.name %></option><% }) %>
+          </select><noscript><button class="btn-sm">Go</button></noscript>
+        </form>
+        <% } else if (currentOrg) { %><span class="text-slate-500"><%= currentOrg.name %></span><% } %>
+        <a class="text-indigo-600" href="/account"><%= user.name %></a><span class="badge"><%= isPlatformAdmin ? 'platform admin' : user.role %></span>
+        <form method="post" action="/logout"><%- csrf %><button class="btn-sm">Log out</button></form>
+      </div>
+    </header>
+    <div class="p-6 space-y-4">
+      <% flash.success.forEach(m => { %><div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800" role="status"><%= m %></div><% }) %>
+      <% flash.error.forEach(m => { %><div class="rounded-lg bg-rose-50 border border-rose-200 px-4 py-2 text-sm text-rose-800" role="alert"><%= m %></div><% }) %>
+      <%- body %>
+    </div>
+  </main>
+</div>
+<% } %>
+</body>
+</html>
