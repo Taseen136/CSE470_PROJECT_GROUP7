@@ -1,0 +1,18 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2 space-y-2">
+    <div class="flex gap-2 items-center"><h2 class="font-mono"><%= pr.ref %></h2><%- include('partials/status', { s: pr.status }) %><span class="badge b-amber">score <%= pr.threatScore %></span></div>
+    <p class="text-sm text-slate-500"><%= pr.Department.name %> · <%= fmt(pr.createdAt) %></p>
+    <% if (pr.releaseError) { %><p class="rounded-lg bg-rose-50 p-2 text-sm text-rose-800">Last release failed: <%= pr.releaseError %>. The prompt was kept, so you can try again.</p><% } %>
+    <h3 class="font-medium">Full payload</h3>
+    <% if (payload) { payload.messages.forEach(m => { %><div class="rounded-lg border p-2"><div class="text-xs font-semibold uppercase text-slate-500"><%= m.role %></div><div class="text-sm whitespace-pre-wrap"><%= m.content %></div></div><% }) } else { %><p class="text-sm">Payload already released or discarded.</p><% } %>
+    <p class="text-xs text-slate-500">On approval the budget and the wallet are checked again. PII is still masked, and redact rules still apply, before the prompt reaches the AI.</p>
+    <h3 class="font-medium">Why it was held</h3><pre><%= json(pr.triggeredRules) %></pre>
+  </div>
+  <% if (pr.status === 'pending_review') { %>
+  <div class="space-y-4">
+    <form class="card space-y-2" method="post" action="/approvals/<%= pr.id %>/approve"><%- csrf %><h3 class="font-semibold text-emerald-700">Approve & release</h3>
+      <textarea class="input" name="feedback" rows="2" placeholder="Optional note"></textarea><button class="btn !bg-emerald-600">Approve</button></form>
+    <form class="card space-y-2" method="post" action="/approvals/<%= pr.id %>/reject"><%- csrf %><h3 class="font-semibold text-rose-700">Reject</h3>
+      <textarea class="input" name="feedback" rows="3" placeholder="Feedback for the requester (required)" required></textarea><button class="btn !bg-rose-600">Reject</button></form>
+  </div><% } %>
+</div>

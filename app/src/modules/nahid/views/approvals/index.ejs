@@ -1,0 +1,11 @@
+<div class="card">
+  <h2 class="font-semibold mb-3">Pending review (<%= pending.length %>)</h2>
+  <table class="tbl"><tr><th>Ref</th><th>Held since</th><th>Department</th><th>Threat score</th><th>Category</th><th>Prompt preview (PII masked)</th><th></th></tr>
+    <% pending.forEach(p => { %><tr><td class="font-mono text-xs"><%= p.ref %></td><td class="text-xs"><%= fmt(p.createdAt) %></td><td><%= p.Department.name %></td><td><span class="badge b-amber"><%= p.threatScore %></span></td><td><%= p.threatCategory || '—' %></td>
+      <td class="text-xs max-w-md"><%= (p.sanitizedPrompt || '').slice(0, 140) %><% if (p.releaseError) { %><div class="text-rose-700">Last release failed: <%= p.releaseError %></div><% } %></td><td><a class="btn" href="/approvals/<%= p.id %>">Inspect</a></td></tr><% }) %>
+    <% if (!pending.length) { %><tr><td colspan="7" class="text-slate-500">Queue is empty.</td></tr><% } %>
+  </table>
+</div>
+<div class="card"><h2 class="font-semibold mb-3">Recently reviewed</h2>
+  <table class="tbl"><tr><th>Ref</th><th>Decision</th><th>Reviewer</th><th>When</th><th>Feedback</th></tr>
+    <% recent.forEach(p => { %><tr><td class="font-mono text-xs"><a class="text-indigo-600" href="/gateway/<%= p.ref %>"><%= p.ref %></a></td><td><%- include('partials/status', { s: p.status }) %></td><td><%= p.reviewedBy %></td><td class="text-xs"><%= fmt(p.reviewedAt) %></td><td class="text-xs"><%= p.reviewFeedback || '' %></td></tr><% }) %></table></div>
