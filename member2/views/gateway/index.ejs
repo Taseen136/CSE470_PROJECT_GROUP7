@@ -1,0 +1,29 @@
+<div class="grid lg:grid-cols-2 gap-4">
+  <form class="card space-y-2" method="post" action="/gateway/playground"><%- csrf %>
+    <h2 class="font-semibold">Gateway playground</h2>
+    <p class="text-xs text-slate-500">Sends a prompt through the real pipeline: key, rate limit, budget, firewall and rules, PII vault, cache, then the providers in order.</p>
+    <input class="input font-mono" name="key" type="password" autocomplete="off" placeholder="psk_… (issue one on the Keys page)" required>
+    <input class="input" name="system" placeholder="Optional system message">
+    <textarea class="input" rows="4" name="prompt" placeholder="Prompt. Separate turns with a line containing only ---" required></textarea>
+    <button class="btn">Send</button>
+    <% if (result) { %><div class="text-sm">HTTP <b><%= result.status %></b></div><pre><%= json(result.body) %></pre><% } %>
+  </form>
+  <div class="card space-y-2 text-sm">
+    <h2 class="font-semibold">Calling the gateway from code</h2>
+<pre>curl -X POST <%= baseUrl %>/api/v1/chat \
+  -H "Authorization: Bearer psk_..." -H "content-type: application/json" \
+  -d '{"messages":[{"role":"user","content":"Email jane@corp.com the Q3 summary"}]}'</pre>
+    <p>The client never sees the enterprise master key: the gateway swaps the short-lived proxy key for the decrypted provider key on the outbound call only.</p>
+    <p>PII vault: <b><%= vaultCount %></b> live tokens for the requests below. E-mails, phone numbers and card numbers (Luhn-checked) become tokens like <code>[[PII_EMAIL_abcdef]]</code> before the LLM sees them, and are restored in the response for keys allowed to de-tokenize.</p>
+  </div>
+</div>
+<div class="card">
+  <div class="flex items-center justify-between mb-2"><h2 class="font-semibold">Request log</h2>
+    <form><select class="input" name="status" aria-label="Status" data-autosubmit><option value="">All statuses</option><% STATUSES.forEach(s => { %><option <%= status===s?'selected':'' %>><%= s %></option><% }) %></select></form></div>
+  <table class="tbl"><tr><th>Ref</th><th>When</th><th>Dept</th><th>Status</th><th>Provider</th><th>Threat</th><th>PII</th><th>Tokens</th><th>Cost</th><th>Latency</th></tr>
+    <% list.forEach(r => { %><tr><td><a class="font-mono text-xs text-indigo-600" href="/gateway/<%= r.ref %>"><%= r.ref %></a></td><td class="text-xs"><%= fmt(r.createdAt) %></td><td><%= r.Department.name %></td>
+      <td><%- include('partials/status', { s: r.status }) %></td><td class="text-xs"><%= r.providerName || '—' %><%= r.cacheHit ? ' ⚡' : '' %><%= r.failoverCount ? ' ↪' + r.failoverCount : '' %></td>
+      <td><%= r.threatScore %></td><td><%= r.piiRedactions %></td><td><%= r.promptTokens + r.completionTokens %></td><td>$<%= money(r.cost, 5) %></td><td><%= r.latencyMs %>ms</td></tr><% }) %>
+  </table>
+  <p class="text-xs text-slate-500 mt-2">⚡ served from cache · ↪n number of failovers before success</p>
+</div>

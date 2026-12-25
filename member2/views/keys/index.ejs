@@ -1,0 +1,34 @@
+<% if (issued) { %>
+<div class="card border-indigo-300 bg-indigo-50">
+  <h2 class="font-semibold">New client key (shown once)</h2>
+  <pre class="mt-2"><%= issued.raw %></pre>
+  <p class="text-sm mt-2">Valid for <b><%= issued.ttl %>s</b>. Session <code><%= issued.session %></code>. Keep it alive by calling the refresh heartbeat before it expires:</p>
+  <pre>curl -X POST <%= baseUrl %>/api/v1/keys/refresh -H "Authorization: Bearer <%= issued.raw %>"</pre>
+  <p class="text-xs text-slate-600 mt-1">After a refresh the old key keeps working for a short grace window, so requests already in flight are not dropped.</p>
+</div><% } %>
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2">
+    <h2 class="font-semibold mb-3">Live keys & traffic (sliding 60s window)</h2>
+    <table class="tbl"><tr><th>Key</th><th>Department</th><th>Expires</th><th>RPM</th><th>Tokens/min</th><th>Breaker</th><th></th></tr>
+      <% list.forEach(k => { %><tr>
+        <td class="font-mono text-xs"><%= k.prefix %>…<div class="text-slate-400"><%= k.sessionId %></div><%= k.label || '' %></td><td><%= k.Department.name %></td>
+        <td class="text-xs"><% if (k.state === 'revoked') { %><span class="badge b-red">revoked</span><% } else if (k.state === 'live') { %><span class="badge b-green"><%= k.secondsLeft %>s left</span><% } else if (k.state === 'grace') { %><span class="badge b-amber">grace</span><% } else { %><span class="badge">expired</span><% } %> <span class="text-slate-400">TTL <%= k.ttlSeconds %>s</span></td>
+        <td><%= k.traffic.rpm %> / <%= k.rpmLimit %></td><td><%= k.traffic.tpm %> / <%= k.tpmLimit %></td>
+        <td><% if (k.breakerOpen) { %><span class="badge b-red">OPEN until <%= fmt(k.circuitOpenUntil).slice(11) %></span><% } else { %><span class="badge b-green">closed</span><% } %></td>
+        <td class="space-y-1"><% if (can('manager')) { if (k.breakerOpen) { %><form method="post" action="/keys/<%= k.id %>/reset-breaker"><%- csrf %><button class="btn-sm">Reset breaker</button></form><% } %>
+          <% if (!k.revoked) { %><form method="post" action="/keys/<%= k.id %>/revoke"><%- csrf %><button class="btn-danger">Revoke session</button></form><% } } %></td></tr><% }) %>
+      <% if (!list.length) { %><tr><td colspan="7" class="text-slate-500">No live keys.</td></tr><% } %>
+    </table>
+  </div>
+  <form class="card space-y-2" method="post" action="/keys"><%- csrf %>
+    <h2 class="font-semibold">Issue ephemeral key</h2>
+    <label class="label">Department</label><select class="input" name="departmentId"><% depts.forEach(d => { %><option value="<%= d.id %>"><%= d.name %></option><% }) %></select>
+    <label class="label">TTL seconds (5–60)</label><input class="input" type="number" min="5" max="60" name="ttlSeconds" value="60" required>
+    <label class="label">Label</label><input class="input" name="label" placeholder="e.g. support-bot">
+    <% if (can('manager')) { %><label class="label">Requests per minute</label><input class="input" type="number" min="1" name="rpmLimit" value="30">
+    <label class="label">Tokens per minute limit</label><input class="input" type="number" min="1" name="tpmLimit" value="20000">
+    <label class="block text-sm"><input type="checkbox" name="allowDetokenize" checked> Give the original PII back in the answer</label><% } else { %><p class="text-xs text-slate-500">Your key uses the standard limits. PII stays masked in the answers.</p><% } %>
+    <p class="text-xs text-slate-500">Traffic above 150% of a limit trips the circuit breaker and locks the key session for 2 minutes. The plan also limits all keys of the organization together.</p>
+    <button class="btn">Issue key</button>
+  </form>
+</div>
