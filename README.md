@@ -127,7 +127,3 @@ docs/                 how to run it, and a tour of the code
 - AI providers were tested with a local fake server, not with paid accounts.
 - Data from the first version of the project cannot be moved over.
 
-## Use of AI
-
-Most of this code was first written by an AI tool, Claude Code.
-Each member is responsible for reading, understanding and improving their own module.
