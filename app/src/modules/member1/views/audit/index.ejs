@@ -1,0 +1,16 @@
+<div class="card">
+  <div class="flex items-center justify-between mb-3">
+    <form class="flex gap-2"><input class="input" name="action" placeholder="Action contains…" value="<%= q.action || '' %>">
+      <select class="input" name="entityType"><option value="">All entities</option><% entityTypes.forEach(e => { %><option <%= q.entityType===e?'selected':'' %>><%= e %></option><% }) %></select><button class="btn">Filter</button></form>
+    <% if (broken) { %><span class="badge b-red">⚠ Hash chain broken at entry #<%= broken.id %>: <%= broken.reason %></span><% } else { %><span class="badge b-green">✓ Hash chain verified: no entry altered</span><% } %>
+  </div>
+  <table class="tbl"><tr><th>#</th><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Entity</th><th>Changes (before → after)</th></tr>
+    <% list.forEach(a => { const ch = a.changes; %><tr>
+      <td class="text-xs text-slate-400"><%= a.id %></td><td class="whitespace-nowrap text-xs"><%= fmt(a.createdAt) %></td><td><%= a.actor %></td>
+      <td class="font-mono text-xs"><%= a.action %></td><td class="text-xs"><%= a.entityType %> #<%= a.entityId %></td>
+      <td class="text-xs"><% ch.slice(0, 8).forEach(c => { %><div><b><%= c.field %></b>: <span class="text-rose-700 line-through"><%= c.before %></span> → <span class="text-emerald-700"><%= c.after %></span></div><% }) %>
+        <% if (ch.length > 8) { %><div class="text-slate-400">+<%= ch.length - 8 %> more</div><% } %>
+        <div class="text-[10px] text-slate-400 font-mono">hash <%= a.hash.slice(0, 16) %>…</div></td></tr><% }) %>
+  </table>
+  <p class="text-xs text-slate-500 mt-3">The database refuses to change or delete entries. Each entry also holds the hash of the entry before it, and the newest hash is signed. So a changed or deleted entry is found here, even when somebody edits the database file.</p>
+</div>

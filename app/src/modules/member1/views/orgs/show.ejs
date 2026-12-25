@@ -1,0 +1,55 @@
+<div class="grid lg:grid-cols-3 gap-4">
+<% if (can('admin')) { %>  <form class="card space-y-3" method="post" action="/orgs/<%= org.id %>?_method=PUT"><%- csrf %>
+    <h2 class="font-semibold">Organization profile</h2>
+    <div><label class="label">Name</label><input class="input" name="name" value="<%= org.name %>"></div>
+    <div><label class="label">Industry</label><input class="input" name="industry" value="<%= org.industry || '' %>"></div>
+    <div><label class="label">Billing contact</label><input class="input" name="contactEmail" value="<%= org.contactEmail || '' %>"></div>
+    <% if (isPlatformAdmin) { %><div><label class="label">Plan</label><select class="input" name="planId"><option value="">None</option><% plans.forEach(p => { %><option value="<%= p.id %>" <%= org.planId === p.id ? 'selected' : '' %>><%= p.name %> (<%= p.maxSeats %> seats, <%= p.rpmCeiling %> requests/min)</option><% }) %></select></div>
+    <div><label class="label">Status</label><select class="input" name="status"><option <%= org.status==='active'?'selected':'' %>>active</option><option <%= org.status==='suspended'?'selected':'' %>>suspended</option></select></div><% } else { %><p class="text-sm">Plan: <b><%= org.Plan ? org.Plan.name : 'none' %></b> · Status: <b><%= org.status %></b></p><% } %>
+    <div><label class="label">Low-balance alert (USD)</label><input class="input" name="lowBalanceThreshold" value="<%= org.lowBalanceThreshold %>"></div>
+    <p class="text-sm text-slate-600">Seats used: <b><%= seatsUsed %></b> / <%= org.Plan ? org.Plan.maxSeats : '∞' %></p>
+    <button class="btn">Save</button>
+  </form>
+  <% } else { %><div class="card text-sm space-y-1"><h2 class="font-semibold mb-2"><%= org.name %></h2><p>Industry: <%= org.industry || '—' %></p><p>Plan: <%= org.Plan ? org.Plan.name : 'none' %></p><p>Seats used: <b><%= seatsUsed %></b> / <%= org.Plan ? org.Plan.maxSeats : '∞' %></p></div><% } %>
+  <div class="lg:col-span-2 space-y-4">
+    <% org.Departments.forEach(d => { %>
+    <div class="card">
+      <div class="flex items-start justify-between">
+        <div><h3 class="font-semibold"><%= d.name %> <% if (d.suspended) { %><span class="badge b-red">suspended (<%= d.suspendReason %>)</span><% } %></h3>
+          <p class="text-xs text-slate-500">Head: <%= d.headName || '—' %> <%= d.headEmail ? '· ' + d.headEmail : '' %> · Seats <%= d.Employees.length %>/<%= d.seatAllocation %></p></div>
+        <% if (can('admin')) { %><form method="post" action="/departments/<%= d.id %>?_method=DELETE" data-confirm="Delete this department, its employees, keys and request log?"><%- csrf %><button class="btn-danger">Delete</button></form><% } %>
+      </div>
+      <% if (can('admin')) { %><details class="mt-2"><summary class="text-sm text-indigo-600 cursor-pointer">Edit department</summary>
+        <form method="post" action="/departments/<%= d.id %>?_method=PUT" class="grid grid-cols-2 gap-2 mt-2"><%- csrf %>
+          <input class="input" name="name" value="<%= d.name %>"><input class="input" name="seatAllocation" type="number" min="0" value="<%= d.seatAllocation %>">
+          <input class="input" name="headName" placeholder="Head name" value="<%= d.headName || '' %>"><input class="input" name="headEmail" placeholder="Head e-mail" value="<%= d.headEmail || '' %>">
+          <select class="input" name="suspended"><option value="false" <%= !d.suspended?'selected':'' %>>Access enabled</option><option value="true" <%= d.suspended?'selected':'' %>>Suspended</option></select>
+          <button class="btn">Save</button>
+        </form>
+      </details><% } %>
+      <table class="tbl mt-3"><tr><th>Employee</th><th>E-mail</th><th>Role</th><th></th></tr>
+        <% d.Employees.forEach(e => { %><tr><td><%= e.name %></td><td><%= e.email %></td><td><%= e.role %></td>
+          <td><% if (can('admin')) { %>
+            <details><summary class="btn-sm cursor-pointer inline-block">Edit</summary>
+              <form method="post" action="/employees/<%= e.id %>?_method=PUT" class="space-y-1 mt-1 w-64"><%- csrf %>
+                <input class="input" name="name" aria-label="Name" value="<%= e.name %>" required><input class="input" name="email" type="email" aria-label="E-mail" value="<%= e.email %>" required>
+                <select class="input" name="role" aria-label="Role"><% ROLES.forEach(r => { %><option <%= e.role === r ? 'selected' : '' %>><%= r %></option><% }) %></select>
+                <input class="input" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="New password (empty = keep)">
+                <button class="btn">Save</button></form></details>
+            <form class="mt-1" method="post" action="/employees/<%= e.id %>?_method=DELETE" data-confirm="Remove this employee and the login?"><%- csrf %><button class="btn-sm">Remove</button></form><% } %></td></tr><% }) %>
+      </table>
+      <% if (can('admin')) { %><form method="post" action="/departments/<%= d.id %>/employees" class="flex flex-wrap gap-2 mt-2"><%- csrf %>
+        <input class="input !w-40" name="name" placeholder="Name" required><input class="input !w-56" name="email" type="email" placeholder="E-mail" required>
+        <select class="input !w-32" name="role" aria-label="Role"><% ROLES.forEach(r => { %><option><%= r %></option><% }) %></select>
+        <input class="input !w-64" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="First password (10+ characters)" required><button class="btn">Assign seat</button>
+      </form><% } %>
+    </div><% }) %>
+    <% if (can('admin')) { %><form class="card grid grid-cols-2 gap-2" method="post" action="/orgs/<%= org.id %>/departments"><%- csrf %>
+      <h3 class="font-semibold col-span-2">Create department</h3>
+      <input class="input" name="name" placeholder="Department name" required><input class="input" name="seatAllocation" type="number" placeholder="Seats" value="5">
+      <input class="input" name="headName" placeholder="Department head"><input class="input" name="headEmail" type="email" placeholder="Head e-mail">
+      <input class="input" name="monthlyTokenBudget" type="number" placeholder="Monthly token budget" value="100000"><button class="btn">Create</button>
+    </form><% } %>
+    <% if (isPlatformAdmin) { %><form method="post" action="/orgs/<%= org.id %>?_method=DELETE" data-confirm="Delete this organization and all of its data?"><%- csrf %><button class="btn-danger">Delete organization</button></form><% } %>
+  </div>
+</div>

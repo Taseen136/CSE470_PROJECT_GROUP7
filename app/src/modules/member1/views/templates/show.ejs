@@ -1,0 +1,34 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2 space-y-3">
+    <div class="flex items-center gap-2"><h2 class="font-semibold"><%= t.name %></h2><span class="badge">v<%= t.version %></span>
+      <% if (!t.isLatest) { %><span class="badge b-amber">old version</span><% } %><% if (t.locked) { %><span class="badge b-purple">🔒 locked</span><% } %></div>
+    <p class="text-xs text-slate-500"><%= t.Department.name %> · by <%= t.author %> · <%= fmt(t.createdAt) %></p>
+    <% if (t.isLatest && !t.locked && can('manager')) { %>
+    <form method="post" action="/templates/<%= t.id %>?_method=PUT" class="space-y-2"><%- csrf %>
+      <input class="input" name="name" value="<%= t.name %>"><textarea class="input font-mono" rows="8" name="body"><%= t.body %></textarea>
+      <label class="text-sm"><input type="checkbox" name="shared" <%= t.shared?'checked':'' %>> Shared</label>
+      <button class="btn">Save as new version</button></form>
+    <% } else { %><pre><%= t.body %></pre><% } %>
+    <% if (can('manager')) { %><div class="flex gap-2">
+      <% if (t.isLatest) { %><form method="post" action="/templates/<%= t.id %>/lock"><%- csrf %><button class="btn-sm"><%= t.locked ? 'Unlock' : 'Lock as approved' %></button></form><% } %>
+      <form method="post" action="/templates/<%= t.id %>?_method=DELETE" data-confirm="Delete this template with all of its versions?"><%- csrf %><button class="btn-danger">Delete</button></form>
+    </div><% } %>
+    <form class="border-t pt-3 space-y-2"><input type="hidden" name="render" value="1">
+      <h3 class="font-medium">Fill variables</h3>
+      <% (t.variables||[]).forEach(v => { %><div class="flex gap-2 items-center"><label class="text-sm w-32 font-mono" for="var-<%= v %>">{{<%= v %>}}</label><input class="input" id="var-<%= v %>" name="<%= v %>" value="<%= values[v] || '' %>"></div><% }) %>
+      <button class="btn-sm">Fill in</button>
+    </form>
+    <% if (filled) { %>
+    <pre><%= filled.text %></pre>
+    <% if (filled.missing.length) { %><p class="text-sm text-amber-700">Still empty: <%= filled.missing.join(', ') %></p><% } else { %>
+    <form class="space-y-2" method="post" action="/gateway/playground"><%- csrf %><input type="hidden" name="prompt" value="<%= filled.text %>">
+      <label class="label" for="tpl-key">Send to the gateway with a client key</label>
+      <div class="flex gap-2"><input class="input font-mono" id="tpl-key" name="key" type="password" autocomplete="off" placeholder="psk_…" required><button class="btn">Send</button></div></form>
+    <% } } %>
+  </div>
+  <div class="card"><h3 class="font-semibold mb-2">Version history</h3>
+    <% history.forEach(h => { %><div class="flex items-center justify-between border-b py-1 text-sm">
+      <a class="<%= h.id===t.id?'font-bold':'' %> text-indigo-600" href="/templates/<%= h.id %>">v<%= h.version %></a><span class="text-xs text-slate-500"><%= fmt(h.createdAt) %> · <%= h.author %></span>
+      <% if (!h.isLatest && can('manager')) { %><form method="post" action="/templates/<%= h.id %>/restore"><%- csrf %><button class="btn-sm">Restore</button></form><% } else if (h.isLatest) { %><span class="badge b-green">latest</span><% } %></div><% }) %>
+  </div>
+</div>

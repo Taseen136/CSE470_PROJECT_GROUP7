@@ -1,0 +1,47 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2">
+    <h2 class="font-semibold mb-3">Upstream providers (master keys encrypted with AES-256-GCM)</h2>
+    <table class="tbl"><tr><th>Name</th><th>Type / model</th><th>Master key</th><th>$/1k tok</th><th>Status</th><th></th></tr>
+      <% providers.forEach(p => { %><tr>
+        <td class="font-medium"><%= p.name %><div class="text-xs text-slate-500"><%= p.baseUrl || 'default endpoint' %></div></td>
+        <td><%= p.type %><div class="text-xs text-slate-500"><%= p.model %></div></td>
+        <td class="font-mono text-xs"><%= p.maskedKey || '—' %></td><td><%= Number(p.costPer1kTokens) %></td>
+        <td><%- include('partials/status', { s: p.active ? 'active' : 'inactive' }) %></td>
+        <td class="space-y-1">
+          <details><summary class="btn-sm cursor-pointer">Edit / rotate key</summary>
+            <form method="post" action="/providers/<%= p.id %>?_method=PUT" class="space-y-1 mt-1 w-56"><%- csrf %>
+              <input class="input" name="name" aria-label="Name" value="<%= p.name %>"><input class="input" name="model" aria-label="Model" value="<%= p.model %>"><input class="input" name="costPer1kTokens" aria-label="Cost per 1k tokens" value="<%= p.costPer1kTokens %>">
+              <input class="input" name="baseUrl" placeholder="Base URL (empty = default)" value="<%= p.baseUrl || '' %>">
+              <input class="input" name="apiKey" type="password" autocomplete="off" placeholder="New master key (rotate)"><select class="input" name="active"><option value="true">active</option><option value="false" <%= !p.active?'selected':'' %>>inactive</option></select>
+              <button class="btn">Save</button></form></details>
+          <form method="post" action="/providers/<%= p.id %>?_method=DELETE" data-confirm="Delete this provider?"><%- csrf %><button class="btn-danger">Delete</button></form>
+        </td></tr><% }) %>
+    </table>
+  </div>
+  <form class="card space-y-2" method="post" action="/providers"><%- csrf %>
+    <h2 class="font-semibold">Add provider</h2>
+    <input class="input" name="name" placeholder="Display name, e.g. OpenAI primary" required>
+    <select class="input" name="type"><% TYPES.forEach(t => { %><option value="<%= t %>"><%= t %><%= t === 'mock' ? ' (offline demo)' : t === 'mock-fail' ? ' (simulated outage)' : '' %></option><% }) %></select>
+    <input class="input" name="model" placeholder="Model id, e.g. gpt-4o-mini" required>
+    <input class="input" name="baseUrl" placeholder="Base URL (optional)">
+    <input class="input" name="apiKey" placeholder="Master API key" type="password" autocomplete="off">
+    <input class="input" name="costPer1kTokens" placeholder="Cost per 1k tokens (USD)" value="0.002">
+    <button class="btn">Store in vault</button>
+  </form>
+</div>
+<div class="card">
+  <h2 class="font-semibold mb-1">Priority fallback order per department</h2>
+  <p class="text-sm text-slate-500 mb-3">Pick providers in order. Priority 1 is tried first; if it fails, the gateway tries the next one.</p>
+  <div class="grid md:grid-cols-2 gap-4">
+  <% chains.forEach(d => { %>
+    <form method="post" action="/providers/chain/<%= d.id %>" class="border rounded-lg p-3"><%- csrf %>
+      <h3 class="font-medium mb-2"><%= d.name %></h3>
+      <% slots.forEach(i => { %>
+        <div class="flex items-center gap-2 mb-1"><span class="text-xs w-16 text-slate-500">Priority <%= i+1 %></span>
+          <select class="input" name="providerIds"><option value="">None</option><% providers.forEach(p => { %><option value="<%= p.id %>" <%= d.providerIds[i] === p.id ? 'selected' : '' %>><%= p.name %> (<%= p.model %>)</option><% }) %></select></div>
+      <% }) %>
+      <button class="btn mt-1">Save order</button>
+    </form>
+  <% }) %>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2">
+    <form class="flex gap-2 mb-3"><input class="input" name="q" placeholder="Search templates" value="<%= q.q || '' %>">
+      <select class="input !w-48" name="dept"><option value="">All departments</option><% depts.forEach(d => { %><option value="<%= d.id %>" <%= Number(q.dept)===d.id?'selected':'' %>><%= d.name %></option><% }) %></select><button class="btn">Filter</button></form>
+    <table class="tbl"><tr><th>Template</th><th>Department</th><th>Version</th><th>Variables</th><th>Flags</th></tr>
+      <% list.forEach(t => { %><tr><td><a class="text-indigo-600 font-medium" href="/templates/<%= t.id %>"><%= t.name %></a></td><td><%= t.Department.name %></td><td>v<%= t.version %></td>
+        <td class="text-xs"><%= (t.variables||[]).join(', ') %></td>
+        <td><% if (t.locked) { %><span class="badge b-purple">🔒 locked</span><% } %> <% if (t.shared) { %><span class="badge b-blue">shared</span><% } %></td></tr><% }) %>
+    </table>
+  </div>
+  <% if (can('manager')) { %><form class="card space-y-2" method="post" action="/templates"><%- csrf %>
+    <h2 class="font-semibold">New template</h2>
+    <input class="input" name="name" placeholder="Name" required>
+    <select class="input" name="departmentId"><% depts.forEach(d => { %><option value="<%= d.id %>"><%= d.name %></option><% }) %></select>
+    <textarea class="input font-mono" rows="7" name="body" placeholder="Write a {{tone}} summary of {{document}} for {{audience}}." required></textarea>
+    <label class="text-sm"><input type="checkbox" name="shared"> Share with all departments</label>
+    <p class="text-xs text-slate-500">Use {{variable}} placeholders. They are detected automatically.</p>
+    <button class="btn">Create</button>
+  </form><% } %>
+</div>

@@ -1,0 +1,22 @@
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2">
+    <h2 class="font-semibold mb-3">Registered organizations</h2>
+    <table class="tbl"><tr><th>Name</th><th>Plan</th><th>Departments</th><th>Wallet</th><th>Status</th><th></th></tr>
+      <% list.forEach(o => { %><tr>
+        <td><a class="text-indigo-600 font-medium" href="/orgs/<%= o.id %>"><%= o.name %></a><div class="text-xs text-slate-500"><%= o.slug %> · <%= o.industry || '' %></div></td>
+        <td><%= o.Plan ? o.Plan.name : '—' %></td><td><%= o.Departments.length %></td><td>$<%= money(o.walletBalance) %></td>
+        <td><%- include('partials/status', { s: o.status }) %></td>
+        <td><a class="btn-sm" href="/orgs/<%= o.id %>">Manage</a></td></tr><% }) %>
+      <% if (!list.length) { %><tr><td colspan="6" class="text-slate-500">No organizations yet. Run <code>npm run seed</code> for demo data or register one.</td></tr><% } %>
+    </table>
+  </div>
+  <form class="card space-y-3" method="post" action="/orgs"><%- csrf %>
+    <h2 class="font-semibold">Register organization</h2>
+    <div><label class="label">Name</label><input class="input" name="name" required></div>
+    <div><label class="label">Slug (optional)</label><input class="input" name="slug" placeholder="auto from name"></div>
+    <div><label class="label">Industry</label><input class="input" name="industry"></div>
+    <div><label class="label">Billing contact e-mail</label><input class="input" type="email" name="contactEmail"></div>
+    <div><label class="label">Subscription plan</label><select class="input" name="planId"><option value="">None</option><% plans.forEach(p => { %><option value="<%= p.id %>"><%= p.name %></option><% }) %></select></div>
+    <button class="btn">Register</button>
+  </form>
+</div>
