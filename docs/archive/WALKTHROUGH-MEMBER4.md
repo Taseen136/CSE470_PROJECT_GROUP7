@@ -1,4 +1,4 @@
-> **Old document.** It describes the first version. File paths and some behaviour are different now. See [docs/member4](../member4/README.md).
+> **Old document.** It describes the first version. File paths and some behaviour are different now.
 
 # PromptShield walkthrough: Member 4 (SaaS FinOps, Subscriptions, Alerting & Executive Analytics)
 
