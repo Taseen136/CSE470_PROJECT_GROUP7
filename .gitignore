@@ -1,0 +1,19 @@
+# Installed packages: "npm run setup" makes them again
+node_modules/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Databases and logs
+app/data/
+*.sqlite
+*.sqlite-*
+*.log
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

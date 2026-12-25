@@ -1,0 +1,9 @@
+<form class="card space-y-3 max-w-sm mx-auto mt-16" method="post" action="/login">
+  <%- csrf %>
+  <h1 class="text-xl font-bold">🛡️ PromptShield</h1>
+  <p class="text-sm text-slate-500">Log in with your work account.</p>
+  <% if (problem) { %><p class="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-800" role="alert"><%= problem %></p><% } %>
+  <div><label class="label" for="email">E-mail</label><input class="input" id="email" name="email" type="email" value="<%= email %>" autocomplete="username" required autofocus></div>
+  <div><label class="label" for="password">Password</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn">Log in</button>
+</form>
