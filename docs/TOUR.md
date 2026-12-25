@@ -21,10 +21,10 @@ app/                       everything that runs
     │   ├── public/        CSS and browser scripts
     │   └── tests/         login, isolation, safety
     └── modules/
-        ├── member1/       F1  F2  F17 F18 F19
-        ├── member2/       F3  F4  F5  F7  F16
-        ├── member3/       F6  F8  F9  F10 F11
-        └── member4/       F12 F13 F14 F15 F20
+        ├── taseen/       F1  F2  F17 F18 F19
+        ├── kazi/         F3  F4  F5  F7  F16
+        ├── nahid/        F6  F8  F9  F10 F11
+        └── abraar/       F12 F13 F14 F15 F20
 docs/                      these documents
 .github/workflows/ci.yml   automatic checks on GitHub
 ```
@@ -47,7 +47,7 @@ Example: a manager opens `/incidents`.
 
 1. `app.js` loads the session and the user from the database (`core/middleware/auth.js`).
 2. `core/auth/routes.js` sends people without a login to `/login`.
-3. `modules/member3/routes/index.js` finds the address and checks the role with `allow('manager')`.
+3. `modules/nahid/routes/index.js` finds the address and checks the role with `allow('manager')`.
 4. `incidentController.index` checks the filter and calls `incidentService.overview(req.org.id, …)`.
 5. The service reads only rows of this organization. This is how companies stay apart.
 6. The controller shows `views/incidents/index.ejs`.
@@ -56,22 +56,22 @@ A form (POST) also needs the secret CSRF token. `core/middleware/csrf.js` checks
 
 ## How one prompt travels
 
-A program sends `POST /api/v1/chat` with a key. `gatewayService.handle()` (member 2) runs these steps:
+A program sends `POST /api/v1/chat` with a key. `gatewayService.handle()` (Kazi) runs these steps:
 
 | Step | Feature | File | If it says no |
 |---|---|---|---|
-| 1. Is the key valid? | F3 | `member2/services/keyService.js` | 401 |
-| 2. Is the request correct? | F4 | `member2/services/gatewayService.js` | 400 |
-| 3. Too many requests? | F7, F13 | `member2/services/rateLimiter.js` | 429 |
-| 4. Budget left? | F14 | `member4/services/quotaService.js` | 402 |
-| 5. Money in the wallet? | F15 | `member4/services/billingService.js` | 402 |
-| 6. Is it an attack? | F6, F8 | `member3/services/threatService.js` | 403 and an incident (F10) |
-| 7. Is it risky? | F9 | `member3/services/approvalService.js` | 202, a manager decides |
-| 8. Remove secret words | F8 | `member3/services/policyService.js` | |
-| 9. Hide personal data | F5 | `member2/services/piiService.js` | |
-| 10. Asked before? | F16 | `member2/services/cacheService.js` | the answer comes from the cache |
-| 11. Ask the AI providers in order | F2, F4 | `member2/services/failoverService.js` | 502 when all fail |
-| 12. Put personal data back | F5 | `member2/services/piiService.js` | |
+| 1. Is the key valid? | F3 | `kazi/services/keyService.js` | 401 |
+| 2. Is the request correct? | F4 | `kazi/services/gatewayService.js` | 400 |
+| 3. Too many requests? | F7, F13 | `kazi/services/rateLimiter.js` | 429 |
+| 4. Budget left? | F14 | `abraar/services/quotaService.js` | 402 |
+| 5. Money in the wallet? | F15 | `abraar/services/billingService.js` | 402 |
+| 6. Is it an attack? | F6, F8 | `nahid/services/threatService.js` | 403 and an incident (F10) |
+| 7. Is it risky? | F9 | `nahid/services/approvalService.js` | 202, a manager decides |
+| 8. Remove secret words | F8 | `nahid/services/policyService.js` | |
+| 9. Hide personal data | F5 | `kazi/services/piiService.js` | |
+| 10. Asked before? | F16 | `kazi/services/cacheService.js` | the answer comes from the cache |
+| 11. Ask the AI providers in order | F2, F4 | `kazi/services/failoverService.js` | 502 when all fail |
+| 12. Put personal data back | F5 | `kazi/services/piiService.js` | |
 | 13. Write down tokens and cost | F14, F15 | `quotaService.js`, `billingService.js` | |
 
 Alerts (F12) are only written to the database here. A background job sends them, so a prompt never waits for a slow webhook.

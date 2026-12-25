@@ -4,7 +4,7 @@ const jobs = require('../core/services/jobs');
 const SessionStore = require('../core/auth/sessionStore');
 const loginLimiter = require('../core/auth/loginLimiter');
 
-const names = ['member1', 'member2', 'member3', 'member4'];
+const names = ['taseen', 'kazi', 'nahid', 'abraar'];
 const parts = names.map((n) => require(`./${n}`));
 
 // Menu groups in the order people use them. Each module says which group its pages belong to.

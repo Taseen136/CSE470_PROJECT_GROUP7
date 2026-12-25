@@ -1,4 +1,4 @@
-// Pages of member 1. allow('manager') means managers and admins.
+// Pages of Taseen's module. allow('manager') means managers and admins.
 const h = require('../../../core/middleware/asyncHandler');
 const { newRouter, requireOrg, allow, platformOnly } = require('../../../core/middleware/auth');
 const org = require('../controllers/orgController');

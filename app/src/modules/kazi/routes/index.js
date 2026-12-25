@@ -1,4 +1,4 @@
-// Pages of member 2
+// Pages of Kazi's module
 const h = require('../../../core/middleware/asyncHandler');
 const { newRouter, requireOrg, allow } = require('../../../core/middleware/auth');
 const keys = require('../controllers/keyController');

@@ -11,7 +11,7 @@ const load = (dir) => {
   }
 };
 load(__dirname);
-for (const member of ['member1', 'member2', 'member3', 'member4']) load(path.join(__dirname, '../../modules', member, 'models'));
+for (const member of ['taseen', 'kazi', 'nahid', 'abraar']) load(path.join(__dirname, '../../modules', member, 'models'));
 require('./associations')(db);
 
 module.exports = { ...db, sequelize, inTransaction };

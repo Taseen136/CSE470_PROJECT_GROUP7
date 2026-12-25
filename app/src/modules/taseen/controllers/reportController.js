@@ -1,7 +1,7 @@
 // Feature 19: compliance report as a page, CSV and PDF
 const { Department } = require('../../../core/models');
 const reports = require('../services/reportService');
-const { SEVERITIES } = require('../../member3/services/incidentService');
+const { SEVERITIES } = require('../../nahid/services/incidentService');
 const { check } = require('../../../core/services/validate');
 const { byName } = require('../../../core/services/util');
 

@@ -1,4 +1,4 @@
-// Pages of member 4
+// Pages of Abraar's module
 const h = require('../../../core/middleware/asyncHandler');
 const { newRouter, requireOrg, allow, platformOnly } = require('../../../core/middleware/auth');
 const alert = require('../controllers/alertController');

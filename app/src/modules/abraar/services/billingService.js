@@ -5,7 +5,7 @@ const { Organization, WalletTransaction, Invoice, Department, LedgerEntry, Plan,
 const { badRequest } = require('../../../core/services/errors');
 const { money, period, previousPeriod } = require('../../../core/services/util');
 const { randomToken } = require('../../../core/services/crypto');
-const audit = require('../../member1/services/auditService');
+const audit = require('../../taseen/services/auditService');
 const alerts = require('./alertService');
 
 const METHODS = ['simulated-card', 'simulated-bank'];

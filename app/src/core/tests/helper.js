@@ -19,8 +19,8 @@ const { hashPassword } = require('../auth/password');
 const { encrypt } = require('../services/crypto');
 const { period } = require('../services/util');
 const { app } = require('../../app');
-const keys = require('../../modules/member2/services/keyService');
-const limiter = require('../../modules/member2/services/rateLimiter');
+const keys = require('../../modules/kazi/services/keyService');
+const limiter = require('../../modules/kazi/services/rateLimiter');
 
 const PASSWORD = 'correct-horse-battery';
 const servers = [];

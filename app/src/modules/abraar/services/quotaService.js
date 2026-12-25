@@ -4,7 +4,7 @@ const { Op, fn, col } = require('sequelize');
 const { Department, LedgerEntry } = require('../../../core/models');
 const { period, percent } = require('../../../core/services/util');
 const { findOr404 } = require('../../../core/services/errors');
-const audit = require('../../member1/services/auditService');
+const audit = require('../../taseen/services/auditService');
 const alerts = require('./alertService');
 
 const WARN_AT = 0.8;

@@ -2,7 +2,7 @@
 const gateway = require('../services/gatewayService');
 const keys = require('../services/keyService');
 const cache = require('../services/cacheService');
-const audit = require('../../member1/services/auditService');
+const audit = require('../../taseen/services/auditService');
 const { bearer } = require('./keyController');
 const { departmentsFor } = require('../../../core/middleware/auth');
 const { check } = require('../../../core/services/validate');

@@ -113,10 +113,10 @@ docs/                 how to run it, and a tour of the code
 
 | Folder in `app/src/modules` | Member | Features |
 |---|---|---|
-| `member1` | Taseen | F1, F2, F17, F18, F19 |
-| `member2` | Kazi | F3, F4, F5, F7, F16 |
-| `member3` | Nahid | F6, F8, F9, F10, F11 |
-| `member4` | Abraar | F12, F13, F14, F15, F20 |
+| `taseen` | Taseen | F1, F2, F17, F18, F19 |
+| `kazi` | Kazi | F3, F4, F5, F7, F16 |
+| `nahid` | Nahid | F6, F8, F9, F10, F11 |
+| `abraar` | Abraar | F12, F13, F14, F15, F20 |
 
 ## Known limits
 

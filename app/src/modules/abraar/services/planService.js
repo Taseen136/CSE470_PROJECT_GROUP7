@@ -2,7 +2,7 @@
 const { Op } = require('sequelize');
 const { Plan, Organization, Department, PromptRequest, AlertEvent, Employee } = require('../../../core/models');
 const { badRequest, findOr404 } = require('../../../core/services/errors');
-const audit = require('../../member1/services/auditService');
+const audit = require('../../taseen/services/auditService');
 
 const DAY_MS = 86400e3;
 const list = () => Plan.findAll({ include: Organization, order: [['monthlyPrice', 'ASC']] });

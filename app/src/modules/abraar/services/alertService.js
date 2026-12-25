@@ -9,7 +9,7 @@ const { encrypt, decrypt, randomToken } = require('../../../core/services/crypto
 const { assertPublicUrl, safeRequest } = require('../../../core/services/safeRequest');
 const { findOr404 } = require('../../../core/services/errors');
 const env = require('../../../core/config/env');
-const audit = require('../../member1/services/auditService');
+const audit = require('../../taseen/services/auditService');
 
 const EVENTS = ['incident.critical', 'incident.created', 'circuit.tripped', 'budget.warning', 'budget.exhausted', 'wallet.low', 'hitl.pending'];
 const RETRY_AFTER_MS = [30_000, 2 * 60_000, 10 * 60_000, 60 * 60_000]; // wait before try 2, 3, 4 and 5

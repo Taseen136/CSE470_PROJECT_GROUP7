@@ -20,11 +20,11 @@ async function fill(db, password) {
   const { encrypt, randomToken } = require('../src/core/services/crypto');
   const { period } = require('../src/core/services/util');
   const { createUser } = require('../src/core/auth/userService');
-  const audit = require('../src/modules/member1/services/auditService');
-  const templates = require('../src/modules/member1/services/templateService');
-  const keys = require('../src/modules/member2/services/keyService');
-  const gateway = require('../src/modules/member2/services/gatewayService');
-  const billing = require('../src/modules/member4/services/billingService');
+  const audit = require('../src/modules/taseen/services/auditService');
+  const templates = require('../src/modules/taseen/services/templateService');
+  const keys = require('../src/modules/kazi/services/keyService');
+  const gateway = require('../src/modules/kazi/services/gatewayService');
+  const billing = require('../src/modules/abraar/services/billingService');
   const { Plan, Organization, Department, Employee, Provider, DepartmentProvider, PolicyRule, AlertChannel, PromptTemplate } = db;
 
   const [starter, growth] = await Plan.bulkCreate([

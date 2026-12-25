@@ -6,7 +6,7 @@ const { ApiKey, Department } = require('../../../core/models');
 const { sha256, randomToken } = require('../../../core/services/crypto');
 const { findOr404, badRequest } = require('../../../core/services/errors');
 const env = require('../../../core/config/env');
-const audit = require('../../member1/services/auditService');
+const audit = require('../../taseen/services/auditService');
 const limiter = require('./rateLimiter');
 
 const MIN_TTL = 5, MAX_TTL = 60;

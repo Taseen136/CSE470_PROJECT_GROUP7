@@ -1,6 +1,6 @@
 // Feature 4: failover. It tries the department's providers in order (Feature 2) until one answers.
 // The client's short-lived key never leaves PromptShield. The real provider key is decrypted here, for one call.
-const { chainFor } = require('../../member1/services/providerService');
+const { chainFor } = require('../../taseen/services/providerService');
 const { decrypt } = require('../../../core/services/crypto');
 const { estimateTokens } = require('../../../core/services/util');
 const { HttpError } = require('../../../core/services/errors');

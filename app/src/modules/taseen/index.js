@@ -1,4 +1,4 @@
-// Member 1: F1 organizations, F2 provider vault, F17 templates, F18 audit trail, F19 reports
+// Taseen: F1 organizations, F2 provider vault, F17 templates, F18 audit trail, F19 reports
 const group = 'Tenancy & governance';
 
 module.exports = {
