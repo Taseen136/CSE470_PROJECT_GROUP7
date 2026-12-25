@@ -1,0 +1,34 @@
+<% if (newSecret) { %><div class="card border-amber-300 bg-amber-50 text-sm">Signing secret of <b><%= newSecret.name %></b>. Copy it now, it is shown only once: <code class="font-mono break-all"><%= newSecret.secret %></code></div><% } %>
+<div class="grid lg:grid-cols-3 gap-4">
+  <div class="card lg:col-span-2">
+    <h2 class="font-semibold mb-3">Notification channels</h2>
+    <table class="tbl"><tr><th>Channel</th><th>Target</th><th>Events</th><th>Min score</th><th>Status</th><th></th></tr>
+      <% channels.forEach(c => { %><tr>
+        <td class="font-medium"><%= c.name %><div class="text-xs text-slate-500"><%= c.type %></div></td>
+        <td class="text-xs break-all"><%= c.target %></td>
+        <td class="text-xs"><%= (c.events || []).join(', ') %></td><td><%= c.minThreatScore %></td>
+        <td><%- include('partials/status', { s: c.active ? 'active' : 'inactive' }) %></td>
+        <td class="space-y-1">
+          <form method="post" action="/alerts/<%= c.id %>/test"><%- csrf %><button class="btn-sm">Send test</button></form>
+          <form method="post" action="/alerts/<%= c.id %>?_method=PUT"><%- csrf %><input type="hidden" name="active" value="<%= !c.active %>"><button class="btn-sm"><%= c.active ? 'Pause' : 'Resume' %></button></form>
+          <form method="post" action="/alerts/<%= c.id %>?_method=DELETE" data-confirm="Delete this channel and its delivery log?"><%- csrf %><button class="btn-danger">Delete</button></form></td></tr><% }) %>
+    </table>
+  </div>
+  <form class="card space-y-2" method="post" action="/alerts"><%- csrf %>
+    <h2 class="font-semibold">New channel</h2>
+    <input class="input" name="name" placeholder="e.g. SOC Slack webhook" required>
+    <select class="input" name="type"><option value="webhook">JSON webhook</option><option value="email">SMTP e-mail</option></select>
+    <input class="input" name="target" placeholder="https://hooks.example.com/… or soc@company.com" required>
+    <label class="label">Events</label>
+    <% EVENTS.forEach(e => { %><label class="block text-sm"><input type="checkbox" name="events" value="<%= e %>" <%= ['incident.critical','circuit.tripped','budget.exhausted'].includes(e)?'checked':'' %>> <%= e %></label><% }) %>
+    <label class="label">Minimum threat score (for threat events)</label><input class="input" type="number" min="0" max="100" name="minThreatScore" value="70">
+    <button class="btn">Create</button>
+  </form>
+</div>
+<div class="card"><h2 class="font-semibold mb-3">Delivery log</h2>
+  <table class="tbl"><tr><th>When</th><th>Event</th><th>Channel</th><th>Status</th><th>Response</th><th>Payload</th></tr>
+    <% events.forEach(e => { %><tr><td class="text-xs"><%= fmt(e.createdAt) %></td><td class="font-mono text-xs"><%= e.event %></td><td><%= e.AlertChannel ? e.AlertChannel.name : '' %></td>
+      <td><%- include('partials/status', { s: e.status }) %></td><td class="text-xs"><%= e.responseInfo %><% if (e.attempts) { %><div class="text-slate-500">try <%= e.attempts %> of <%= MAX_ATTEMPTS %><%= e.status === 'pending' ? ', next at ' + fmt(e.nextAttemptAt) : '' %></div><% } %></td>
+      <td><details><summary class="text-xs text-indigo-600 cursor-pointer">view</summary><pre><%= json(e.payload) %></pre></details></td></tr><% }) %></table>
+  <p class="text-xs text-slate-500 mt-2">Webhooks are signed: verify <code>X-PromptShield-Signature = HMAC_SHA256(secret, raw body)</code>. A failed alert is tried again later, <%= MAX_ATTEMPTS %> times in total. Without SMTP settings, e-mails are built and logged but not sent.</p>
+</div>
